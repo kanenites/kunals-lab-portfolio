@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kunal Singh — Kunal's Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:        #0A0F1E;
+    --navy-mid:    #111827;
+    --navy-card:   #161D2F;
+    --navy-border: #1E2A40;
+    --cyan:        #00D4FF;
+    --cyan-dim:    #00A8CC;
+    --cyan-glow:   rgba(0,212,255,0.15);
+    --cyan-subtle: rgba(0,212,255,0.06);
+    --white:       #F0F6FF;
+    --grey:        #8B9BB4;
+    --grey-mid:    #4A5568;
+    --font-display:'Space Grotesk', sans-serif;
+    --font-mono:   'JetBrains Mono', monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: var(--font-display);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  ::selection { background: var(--cyan-glow); color: var(--cyan); }
+
+  a { color: inherit; text-decoration: none; }
+
+  /* ═══ Background ═══ */
+  #bg-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .bg-orb {
+    position: fixed; border-radius: 50%; filter: blur(100px);
+    pointer-events: none; z-index: 0;
+    animation: orb-drift 24s ease-in-out infinite alternate;
+  }
+  .bg-orb-1 { width: 560px; height: 560px; background: radial-gradient(circle, rgba(0,212,255,0.06) 0%, transparent 70%); top: -150px; left: -100px; }
+  .bg-orb-2 { width: 420px; height: 420px; background: radial-gradient(circle, rgba(0,168,204,0.05) 0%, transparent 70%); bottom: 0; right: -100px; animation-delay: -9s; }
+  @keyframes orb-drift {
+    0% { transform: translate(0,0); } 50% { transform: translate(30px,-20px); } 100% { transform: translate(-20px,25px); }
+  }
+
+  .content { position: relative; z-index: 1; }
+
+  /* ═══ Nav ═══ */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+    padding: 16px 5vw;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(10,15,30,0.85);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--navy-border);
+  }
+  .nav-brand { display: flex; align-items: center; gap: 10px; }
+  .nav-logo { width: 30px; height: 30px; }
+  .nav-name { font-size: 15px; font-weight: 700; letter-spacing: -0.3px; }
+  .nav-name span { color: var(--cyan); }
+  .nav-links { display: flex; gap: 28px; }
+  .nav-link {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--grey); transition: color 0.2s; position: relative;
+  }
+  .nav-link:hover { color: var(--cyan); }
+  .nav-cta {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.05em;
+    color: var(--cyan); border: 1px solid var(--cyan); padding: 7px 16px; border-radius: 6px;
+    transition: background 0.2s;
+  }
+  .nav-cta:hover { background: var(--cyan-glow); }
+  .nav-toggle { display: none; }
+
+  @media (max-width: 860px) {
+    .nav-links { display: none; }
+    .nav-toggle { display: block; }
+  }
+
+  /* ═══ Section base ═══ */
+  section { padding: 140px 5vw 0; max-width: 1180px; margin: 0 auto; }
+  .section-eyebrow {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--cyan); margin-bottom: 14px; display: flex; align-items: center; gap: 10px;
+  }
+  .section-eyebrow::before { content: ''; width: 22px; height: 1px; background: var(--cyan); opacity: 0.6; }
+  .section-title { font-size: 38px; font-weight: 700; letter-spacing: -1px; margin-bottom: 16px; }
+  .section-lede { font-size: 15px; color: var(--grey); max-width: 620px; margin-bottom: 60px; }
+
+  /* ═══ HERO ═══ */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 140px 5vw 80px;
+    position: relative;
+  }
+  .hero-eyebrow {
+    font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--cyan); margin-bottom: 24px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .hero-eyebrow::before, .hero-eyebrow::after { content: ''; width: 30px; height: 1px; background: var(--cyan); opacity: 0.5; }
+  .hero h1 {
+    font-size: clamp(40px, 7vw, 78px); font-weight: 700; letter-spacing: -3px; line-height: 0.98;
+    margin-bottom: 22px;
+  }
+  .hero h1 .accent { color: var(--cyan); }
+  .hero-sub {
+    font-size: 17px; color: var(--grey); max-width: 560px; margin-bottom: 40px; line-height: 1.7;
+  }
+  .hero-sub strong { color: var(--white); font-weight: 600; }
+  .hero-ctas { display: flex; gap: 14px; margin-bottom: 80px; flex-wrap: wrap; justify-content: center; }
+
+  .btn-primary {
+    background: var(--cyan); color: var(--navy);
+    font-family: var(--font-display); font-size: 14px; font-weight: 600;
+    padding: 13px 26px; border-radius: 10px; border: none; cursor: pointer;
+    transition: box-shadow 0.2s, transform 0.15s; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-primary:hover { box-shadow: 0 0 28px rgba(0,212,255,0.45); transform: translateY(-2px); }
+  .btn-outline {
+    background: transparent; color: var(--cyan);
+    font-family: var(--font-display); font-size: 14px; font-weight: 500;
+    padding: 12px 26px; border-radius: 10px; border: 1px solid var(--cyan); cursor: pointer;
+    transition: background 0.2s; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-outline:hover { background: var(--cyan-glow); }
+
+  /* Signal diagram — signature element */
+  .signal-diagram {
+    width: 100%; max-width: 880px; height: 240px;
+    position: relative;
+  }
+  .signal-diagram svg { width: 100%; height: 100%; }
+  .signal-node-label {
+    font-family: var(--font-mono); font-size: 9px; fill: var(--grey); text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .signal-node-label.active { fill: var(--cyan); }
+
+  .scroll-cue {
+    position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%);
+    font-family: var(--font-mono); font-size: 9px; color: var(--grey); letter-spacing: 0.15em;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    opacity: 0.7;
+  }
+  .scroll-cue-line { width: 1px; height: 24px; background: linear-gradient(to bottom, var(--cyan), transparent); animation: scroll-pulse 2s ease-in-out infinite; }
+  @keyframes scroll-pulse { 0%,100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+  /* ═══ ABOUT ═══ */
+  .about-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 60px; align-items: start; }
+  .about-body p { font-size: 14.5px; color: var(--grey); line-height: 1.85; margin-bottom: 18px; }
+  .about-body strong { color: var(--white); font-weight: 600; }
+  .about-stats { display: flex; flex-direction: column; gap: 20px; }
+  .stat-card {
+    background: var(--navy-card); border: 1px solid var(--navy-border); border-radius: 12px;
+    padding: 20px 22px;
+  }
+  .stat-num { font-family: var(--font-mono); font-size: 28px; font-weight: 700; color: var(--cyan); line-height: 1; }
+  .stat-label { font-size: 12px; color: var(--grey); margin-top: 6px; }
+
+  @media (max-width: 860px) { .about-grid { grid-template-columns: 1fr; } }
+
+  /* ═══ SKILLS ═══ */
+  .skills-split { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .skill-domain {
+    background: var(--navy-card); border: 1px solid var(--navy-border); border-radius: 16px;
+    padding: 32px; position: relative; overflow: hidden;
+  }
+  .skill-domain::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--cyan), transparent);
+  }
+  .skill-domain-label {
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--cyan); margin-bottom: 8px;
+  }
+  .skill-domain-title { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .skill-domain-sub { font-size: 13px; color: var(--grey); margin-bottom: 26px; }
+  .skill-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .skill-tag {
+    font-family: var(--font-mono); font-size: 11.5px; color: var(--white);
+    background: var(--navy); border: 1px solid var(--navy-border);
+    padding: 6px 12px; border-radius: 6px; transition: border-color 0.2s;
+  }
+  .skill-tag:hover { border-color: rgba(0,212,255,0.4); }
+
+  @media (max-width: 860px) { .skills-split { grid-template-columns: 1fr; } }
+
+  /* ═══ EXPERIENCE TIMELINE ═══ */
+  .timeline { position: relative; padding-left: 32px; }
+  .timeline::before { content: ''; position: absolute; left: 5px; top: 6px; bottom: 6px; width: 1px; background: var(--navy-border); }
+  .timeline-item { position: relative; padding-bottom: 44px; }
+  .timeline-item:last-child { padding-bottom: 0; }
+  .timeline-dot {
+    position: absolute; left: -32px; top: 4px; width: 11px; height: 11px; border-radius: 50%;
+    background: var(--navy); border: 2px solid var(--cyan); box-shadow: 0 0 0 4px var(--navy), 0 0 12px var(--cyan-glow);
+  }
+  .timeline-date { font-family: var(--font-mono); font-size: 10px; color: var(--cyan); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; }
+  .timeline-role { font-size: 17px; font-weight: 700; margin-bottom: 2px; }
+  .timeline-org { font-size: 13px; color: var(--grey); margin-bottom: 10px; }
+  .timeline-desc { font-size: 13.5px; color: var(--grey); line-height: 1.7; max-width: 600px; }
+
+  /* ═══ PROJECTS ═══ */
+  .projects-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .project-card {
+    background: var(--navy-card); border: 1px solid var(--navy-border); border-radius: 16px;
+    padding: 26px; display: flex; flex-direction: column; gap: 16px;
+    position: relative; overflow: hidden; transition: border-color 0.25s, transform 0.2s;
+  }
+  .project-card:hover { border-color: rgba(0,212,255,0.3); transform: translateY(-4px); }
+  .project-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--cyan), transparent);
+  }
+  .project-badge-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .badge {
+    font-family: var(--font-mono); font-size: 9.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 4px 9px; border-radius: 4px;
+  }
+  .badge-cyan { background: var(--cyan-glow); color: var(--cyan); border: 1px solid rgba(0,212,255,0.25); }
+  .badge-white { background: rgba(240,246,255,0.06); color: var(--grey); border: 1px solid var(--navy-border); }
+  .project-title { font-size: 18px; font-weight: 700; }
+  .project-desc { font-size: 12.5px; color: var(--grey); line-height: 1.65; flex: 1; }
+  .project-award {
+    font-family: var(--font-mono); font-size: 10.5px; color: var(--cyan);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .project-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+  .project-stack { display: flex; gap: 6px; flex-wrap: wrap; }
+  .project-link {
+    font-family: var(--font-mono); font-size: 11px; color: var(--cyan);
+    display: flex; align-items: center; gap: 5px; transition: gap 0.2s;
+  }
+  .project-link:hover { gap: 9px; }
+
+  @media (max-width: 980px) { .projects-grid { grid-template-columns: 1fr; } }
+
+  /* ═══ EDUCATION ═══ */
+  .edu-card {
+    background: var(--navy-card); border: 1px solid var(--navy-border); border-radius: 16px;
+    padding: 32px; display: flex; gap: 24px; align-items: flex-start;
+  }
+  .edu-icon { width: 44px; height: 44px; flex-shrink: 0; }
+  .edu-degree { font-size: 19px; font-weight: 700; margin-bottom: 4px; }
+  .edu-school { font-size: 13.5px; color: var(--grey); margin-bottom: 14px; }
+  .edu-meta-row { display: flex; gap: 24px; flex-wrap: wrap; }
+  .edu-meta-item { font-family: var(--font-mono); font-size: 11px; color: var(--grey); }
+  .edu-meta-item strong { color: var(--cyan); }
+
+  /* ═══ CONTACT / FOOTER ═══ */
+  .contact-section { text-align: center; padding-bottom: 100px; }
+  .contact-title { font-size: 42px; font-weight: 700; letter-spacing: -1.5px; margin-bottom: 16px; }
+  .contact-sub { font-size: 14px; color: var(--grey); margin-bottom: 40px; max-width: 480px; margin-left: auto; margin-right: auto; }
+  .contact-links { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .contact-link {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--navy-card); border: 1px solid var(--navy-border); border-radius: 10px;
+    padding: 12px 20px; font-family: var(--font-mono); font-size: 12px; color: var(--white);
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  .contact-link:hover { border-color: rgba(0,212,255,0.35); transform: translateY(-2px); }
+  .contact-link svg { width: 16px; height: 16px; }
+
+  footer {
+    border-top: 1px solid var(--navy-border);
+    padding: 28px 5vw;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--font-mono); font-size: 10px; color: var(--grey); opacity: 0.7;
+    flex-wrap: wrap; gap: 10px;
+  }
+
+  /* Helpers */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div class="bg-orb bg-orb-1"></div>
+<div class="bg-orb bg-orb-2"></div>
+
+<nav>
+  <a class="nav-brand" href="#top">
+    <svg class="nav-logo" viewBox="0 0 52 52" fill="none">
+      <path d="M26 3 L47 14.5 L47 37.5 L26 49 L5 37.5 L5 14.5 Z" stroke="#00D4FF" stroke-width="1.5" fill="none" opacity="0.4"/>
+      <path d="M26 11 L39 18.5 L39 33.5 L26 41 L13 33.5 L13 18.5 Z" fill="rgba(0,212,255,0.08)" stroke="#00D4FF" stroke-width="1" opacity="0.7"/>
+      <path d="M22 16 L22 24 L17 34 Q16 36 18 37 L34 37 Q36 36 35 34 L30 24 L30 16 Z" fill="rgba(0,212,255,0.12)" stroke="#00D4FF" stroke-width="1.2"/>
+      <line x1="21" y1="18" x2="31" y2="18" stroke="#00D4FF" stroke-width="1.2"/>
+      <circle cx="22" cy="31" r="1.5" fill="#00D4FF" opacity="0.9"/>
+      <circle cx="27" cy="33.5" r="1" fill="#00D4FF" opacity="0.7"/>
+      <circle cx="30" cy="29" r="1.2" fill="#00D4FF" opacity="0.6"/>
+    </svg>
+    <span class="nav-name">Kunal's <span>Lab</span></span>
+  </a>
+  <div class="nav-links">
+    <a class="nav-link" href="#about">About</a>
+    <a class="nav-link" href="#skills">Skills</a>
+    <a class="nav-link" href="#experience">Experience</a>
+    <a class="nav-link" href="#projects">Projects</a>
+    <a class="nav-link" href="#education">Education</a>
+  </div>
+  <a class="nav-cta" href="#contact">Get in touch</a>
+</nav>
+
+<div class="content" id="top">
+
+  <!-- ═══ HERO ═══ -->
+  <section class="hero" style="padding-top:0;">
+    <div class="hero-eyebrow">AI / ML Engineer · AV Systems Programmer</div>
+    <h1>Kunal Singh builds<br>systems that <span class="accent">sense</span> &amp; <span class="accent">respond</span>.</h1>
+    <p class="hero-sub">
+      Final-year IT engineering student with Honours in AI/ML, working at the intersection of
+      <strong>computer vision, machine learning, and enterprise AV control systems.</strong>
+      Best Paper award winner — IEEE Xplore published.
+    </p>
+    <div class="hero-ctas">
+      <a class="btn-primary" href="#projects">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1L13 7L7 13M1 7H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        View Projects
+      </a>
+      <a class="btn-outline" href="#contact">Get in Touch</a>
+    </div>
+
+    <!-- Signature signal diagram -->
+    <div class="signal-diagram">
+      <svg viewBox="0 0 880 240" preserveAspectRatio="xMidYMid meet">
+        <!-- Connection lines -->
+        <g stroke="#1E2A40" stroke-width="1" fill="none">
+          <path d="M 90 60 Q 220 60 280 120" />
+          <path d="M 90 180 Q 220 180 280 120" />
+          <path d="M 280 120 L 440 120" />
+          <path d="M 440 120 Q 560 120 600 60" />
+          <path d="M 440 120 Q 560 120 600 180" />
+          <path d="M 600 60 L 760 60" />
+          <path d="M 600 180 L 760 180" />
+        </g>
+        <!-- Traveling pulses -->
+        <g fill="#00D4FF">
+          <circle r="3" id="pulse1"><animateMotion dur="3.2s" repeatCount="indefinite" path="M 90 60 Q 220 60 280 120" /></circle>
+          <circle r="3" id="pulse2"><animateMotion dur="3.2s" begin="0.4s" repeatCount="indefinite" path="M 90 180 Q 220 180 280 120" /></circle>
+          <circle r="3" id="pulse3"><animateMotion dur="2.4s" begin="1.2s" repeatCount="indefinite" path="M 280 120 L 440 120" /></circle>
+          <circle r="3" id="pulse4"><animateMotion dur="3s" begin="2s" repeatCount="indefinite" path="M 440 120 Q 560 120 600 60" /></circle>
+          <circle r="3" id="pulse5"><animateMotion dur="3s" begin="2.4s" repeatCount="indefinite" path="M 440 120 Q 560 120 600 180" /></circle>
+          <circle r="3" id="pulse6"><animateMotion dur="2.4s" begin="3.4s" repeatCount="indefinite" path="M 600 60 L 760 60" /></circle>
+          <circle r="3" id="pulse7"><animateMotion dur="2.4s" begin="3.8s" repeatCount="indefinite" path="M 600 180 L 760 180" /></circle>
+        </g>
+        <!-- Nodes -->
+        <g>
+          <circle cx="90" cy="60" r="22" fill="#161D2F" stroke="#00D4FF" stroke-width="1.2" opacity="0.9"/>
+          <text x="90" y="64" text-anchor="middle" class="signal-node-label" font-size="8">CAMERA</text>
+
+          <circle cx="90" cy="180" r="22" fill="#161D2F" stroke="#00D4FF" stroke-width="1.2" opacity="0.9"/>
+          <text x="90" y="184" text-anchor="middle" class="signal-node-label" font-size="8">SENSOR</text>
+
+          <circle cx="280" cy="120" r="26" fill="#161D2F" stroke="#00D4FF" stroke-width="1.5"/>
+          <text x="280" y="118" text-anchor="middle" class="signal-node-label active" font-size="9">POSE</text>
+          <text x="280" y="129" text-anchor="middle" class="signal-node-label active" font-size="9">MODEL</text>
+
+          <circle cx="440" cy="120" r="26" fill="#161D2F" stroke="#00D4FF" stroke-width="1.5"/>
+          <text x="440" y="118" text-anchor="middle" class="signal-node-label active" font-size="9">ML</text>
+          <text x="440" y="129" text-anchor="middle" class="signal-node-label active" font-size="9">INFERENCE</text>
+
+          <circle cx="600" cy="60" r="22" fill="#161D2F" stroke="#00D4FF" stroke-width="1.2" opacity="0.9"/>
+          <text x="600" y="64" text-anchor="middle" class="signal-node-label" font-size="8">Q-SYS</text>
+
+          <circle cx="600" cy="180" r="22" fill="#161D2F" stroke="#00D4FF" stroke-width="1.2" opacity="0.9"/>
+          <text x="600" y="184" text-anchor="middle" class="signal-node-label" font-size="8">FIREBASE</text>
+
+          <circle cx="760" cy="60" r="20" fill="#0A0F1E" stroke="#1E2A40" stroke-width="1.2"/>
+          <text x="760" y="64" text-anchor="middle" class="signal-node-label" font-size="8">DISPLAY</text>
+
+          <circle cx="760" cy="180" r="20" fill="#0A0F1E" stroke="#1E2A40" stroke-width="1.2"/>
+          <text x="760" y="184" text-anchor="middle" class="signal-node-label" font-size="8">USER</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="scroll-cue"><span>SCROLL</span><div class="scroll-cue-line"></div></div>
+  </section>
+
+  <!-- ═══ ABOUT ═══ -->
+  <section id="about" class="reveal">
+    <div class="section-eyebrow">01 — About</div>
+    <h2 class="section-title">From signal chains to neural networks</h2>
+
+    <div class="about-grid">
+      <div class="about-body">
+        <p>I'm a final-year <strong>BE Information Technology student with Honours in Artificial Intelligence and Machine Learning</strong> at Xavier Institute of Engineering, Mumbai. My work sits at an unusual intersection: by day I program enterprise AV control systems for global clients, and by training I build computer vision and ML pipelines.</p>
+        <p>That combination shapes how I think about software. AV programming taught me to obsess over signal integrity, real-time responsiveness, and systems that simply cannot fail mid-meeting. I bring that same rigor to machine learning systems — whether it's a gait-analysis pipeline that needs to run reliably on a clinician's laptop, or a Flutter app coordinating real-time data across three different user roles.</p>
+        <p>I've completed three internships at <strong>IBM</strong> across Data Science, Generative AI, and Data Analytics, and currently work as an <strong>AV Programmer at Allwave AV Systems</strong>, where I've delivered enterprise integrations for clients including BCG, Oracle, SS&amp;C, Morningstar, and ICICI Bank.</p>
+      </div>
+      <div class="about-stats">
+        <div class="stat-card">
+          <div class="stat-num">3</div>
+          <div class="stat-label">IBM Internships — Data Science, GenAI, Data Analytics</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">1</div>
+          <div class="stat-label">IEEE Xplore Publication — Best Paper, ICETI4T 2025</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">7.98</div>
+          <div class="stat-label">CGPA / 10.00</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SKILLS ═══ -->
+  <section id="skills" class="reveal">
+    <div class="section-eyebrow">02 — Skills</div>
+    <h2 class="section-title">Two disciplines, one engineering mindset</h2>
+    <p class="section-lede">My skill set splits cleanly across the systems I work in daily — real-time AV control on one side, and AI/ML model development on the other.</p>
+
+    <div class="skills-split">
+      <div class="skill-domain">
+        <div class="skill-domain-label">Discipline 01</div>
+        <div class="skill-domain-title">AI &amp; Machine Learning</div>
+        <div class="skill-domain-sub">Computer vision, model training, and applied ML systems</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Python</span>
+          <span class="skill-tag">TensorFlow / Keras</span>
+          <span class="skill-tag">scikit-learn</span>
+          <span class="skill-tag">OpenCV</span>
+          <span class="skill-tag">MediaPipe</span>
+          <span class="skill-tag">Pandas / NumPy</span>
+          <span class="skill-tag">Flask</span>
+          <span class="skill-tag">Generative AI</span>
+          <span class="skill-tag">Data Analytics</span>
+        </div>
+      </div>
+      <div class="skill-domain">
+        <div class="skill-domain-label">Discipline 02</div>
+        <div class="skill-domain-title">AV Systems Programming</div>
+        <div class="skill-domain-sub">Enterprise control systems, signal routing, and protocol-level integration</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Q-SYS / Lua</span>
+          <span class="skill-tag">Crestron</span>
+          <span class="skill-tag">Extron</span>
+          <span class="skill-tag">Cisco RoomOS</span>
+          <span class="skill-tag">AVoIP / Dante</span>
+          <span class="skill-tag">XPL2</span>
+          <span class="skill-tag">TCP/UDP Protocols</span>
+          <span class="skill-tag">Shure DSP</span>
+          <span class="skill-tag">Network Switching</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ EXPERIENCE ═══ -->
+  <section id="experience" class="reveal">
+    <div class="section-eyebrow">03 — Experience</div>
+    <h2 class="section-title">Where I've worked</h2>
+    <p class="section-lede">A path through applied AI/ML at IBM, and enterprise AV systems engineering at Allwave AV.</p>
+
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-date">Current</div>
+        <div class="timeline-role">AV Programmer</div>
+        <div class="timeline-org">Allwave AV Systems Pvt. Ltd.</div>
+        <div class="timeline-desc">Designing and programming enterprise AV control systems — Q-SYS, Crestron, Extron, and Cisco RoomOS — for global clients including BCG, Oracle, SS&amp;C, Morningstar, and ICICI Bank. Built room-combine logic, AVoIP network configurations, and custom protocol drivers for video conferencing hardware.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-date">Internship</div>
+        <div class="timeline-role">Data Analytics Intern</div>
+        <div class="timeline-org">IBM</div>
+        <div class="timeline-desc">Applied data analytics techniques to real business problems, building on the foundation from the Data Science internship.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-date">Internship</div>
+        <div class="timeline-role">Generative AI Intern</div>
+        <div class="timeline-org">IBM</div>
+        <div class="timeline-desc">Worked hands-on with generative AI systems and large language model applications during this internship cycle.</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-date">Internship</div>
+        <div class="timeline-role">Data Science Intern</div>
+        <div class="timeline-org">IBM</div>
+        <div class="timeline-desc">First of three IBM internships, focused on data science fundamentals, model building, and analytical workflows.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ PROJECTS ═══ -->
+  <section id="projects" class="reveal">
+    <div class="section-eyebrow">04 — Projects</div>
+    <h2 class="section-title">Selected work</h2>
+    <p class="section-lede">Three projects spanning medical computer vision, embedded surveillance systems, and full-stack mobile development.</p>
+
+    <div class="projects-grid">
+
+      <!-- Genu Valgum -->
+      <div class="project-card">
+        <div class="project-badge-row">
+          <span class="badge badge-cyan">ML · Computer Vision</span>
+        </div>
+        <div class="project-title">Genu Valgum Detection</div>
+        <p class="project-desc">Detects and grades Genu Valgum (knock knees) from walking gait videos using MediaPipe pose estimation and a trained Keras neural network. Generates AI-powered patient reports via the Gemini API.</p>
+        <div class="project-award">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 1l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4L2.2 5.3l4-.6L8 1z" stroke="currentColor" stroke-width="1"/></svg>
+          Best Paper — IEEE ICETI4T 2025
+        </div>
+        <div class="project-footer">
+          <div class="project-stack">
+            <span class="badge badge-white">TensorFlow</span>
+            <span class="badge badge-white">Flask</span>
+          </div>
+          <a class="project-link" href="https://github.com/kanenites/genu-valgum-detection" target="_blank" rel="noopener">
+            GitHub
+            <svg width="11" height="11" viewBox="0 0 14 14" fill="none"><path d="M5 9L9 5M9 5H5.5M9 5V8.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Smart CCTV -->
+      <div class="project-card">
+        <div class="project-badge-row">
+          <span class="badge badge-cyan">Computer Vision</span>
+        </div>
+        <div class="project-title">Smart CCTV Camera</div>
+        <p class="project-desc">Desktop surveillance control panel with real-time motion detection, custom region-of-interest selection, continuous recording, and visitor direction tracking — built with OpenCV and Tkinter.</p>
+        <div class="project-award">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 1l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4L2.2 5.3l4-.6L8 1z" stroke="currentColor" stroke-width="1"/></svg>
+          Best Python Project Award — XIE 2023
+        </div>
+        <div class="project-footer">
+          <div class="project-stack">
+            <span class="badge badge-white">OpenCV</span>
+            <span class="badge badge-white">Tkinter</span>
+          </div>
+          <a class="project-link" href="https://github.com/kanenites/Smart_CCTV_Camera" target="_blank" rel="noopener">
+            GitHub
+            <svg width="11" height="11" viewBox="0 0 14 14" fill="none"><path d="M5 9L9 5M9 5H5.5M9 5V8.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Ann-DEV -->
+      <div class="project-card">
+        <div class="project-badge-row">
+          <span class="badge badge-cyan">Full-Stack · Mobile</span>
+        </div>
+        <div class="project-title">Ann-DEV — Food Donation System</div>
+        <p class="project-desc">Cross-platform Flutter app connecting restaurants with surplus food to volunteers and recipients in real time. Separate dashboards for contributors, receivers, and admins, backed by Firebase.</p>
+        <div class="project-award">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 1v14M1 8h14" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          Mini Project — Final Year, Group 14
+        </div>
+        <div class="project-footer">
+          <div class="project-stack">
+            <span class="badge badge-white">Flutter</span>
+            <span class="badge badge-white">Firebase</span>
+          </div>
+          <a class="project-link" href="https://github.com/kanenites/Ann-DEV" target="_blank" rel="noopener">
+            GitHub
+            <svg width="11" height="11" viewBox="0 0 14 14" fill="none"><path d="M5 9L9 5M9 5H5.5M9 5V8.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ EDUCATION ═══ -->
+  <section id="education" class="reveal">
+    <div class="section-eyebrow">05 — Education</div>
+    <h2 class="section-title">Academic background</h2>
+
+    <div class="edu-card">
+      <svg class="edu-icon" viewBox="0 0 44 44" fill="none">
+        <path d="M22 6 L38 14 L22 22 L6 14 Z" stroke="#00D4FF" stroke-width="1.3" fill="rgba(0,212,255,0.06)"/>
+        <path d="M12 18 V28 Q22 34 32 28 V18" stroke="#00D4FF" stroke-width="1.3" fill="none"/>
+        <line x1="38" y1="14" x2="38" y2="26" stroke="#00D4FF" stroke-width="1.3"/>
+      </svg>
+      <div>
+        <div class="edu-degree">BE Information Technology — Honours in AI &amp; Machine Learning</div>
+        <div class="edu-school">Xavier Institute of Engineering, Mumbai (University of Mumbai)</div>
+        <div class="edu-meta-row">
+          <div class="edu-meta-item">CGPA: <strong>7.98 / 10.00</strong></div>
+          <div class="edu-meta-item">Final Year — <strong>2024-25</strong></div>
+          <div class="edu-meta-item">Honours: <strong>AI/ML</strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ CONTACT ═══ -->
+  <section id="contact" class="contact-section reveal">
+    <div class="section-eyebrow" style="justify-content:center;">06 — Contact</div>
+    <h2 class="contact-title">Let's build something.</h2>
+    <p class="contact-sub">Open to AI/ML Engineer, Software Developer, and related roles in Mumbai. Reach out — I usually reply within a day.</p>
+    <div class="contact-links">
+      <a class="contact-link" href="https://github.com/kanenites" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+      <a class="contact-link" href="https://www.linkedin.com/in/kunal-singh-726658300" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M14.82 0H1.18C.53 0 0 .53 0 1.18v13.64C0 15.47.53 16 1.18 16h13.64c.65 0 1.18-.53 1.18-1.18V1.18C16 .53 15.47 0 14.82 0zM4.74 13.64H2.37V5.98h2.37v7.66zM3.56 4.94c-.76 0-1.38-.62-1.38-1.38 0-.76.62-1.38 1.38-1.38.76 0 1.38.62 1.38 1.38 0 .76-.62 1.38-1.38 1.38zm10.08 8.7h-2.37V9.91c0-.86-.02-1.97-1.2-1.97-1.2 0-1.39.94-1.39 1.91v3.79H6.31V5.98h2.28v1.05h.03c.32-.6 1.09-1.23 2.24-1.23 2.4 0 2.84 1.58 2.84 3.63v4.21z"/></svg>
+        LinkedIn
+      </a>
+      <a class="contact-link" href="mailto:202103053.kunalsln@student.xavier.ac.in">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1" y="3" width="14" height="10" rx="1.5"/><path d="M1.5 4l6.5 5 6.5-5"/></svg>
+        Email
+      </a>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <span>© 2026 Kunal Singh · Kunal's Lab</span>
+  <span>Built with HTML, CSS &amp; vanilla JS</span>
+</footer>
+
+<script>
+/* Background neural net */
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+resize(); window.addEventListener('resize', resize);
+const nodes = Array.from({length: 60}, () => ({
+  x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight,
+  vx: (Math.random()-0.5)*0.18, vy: (Math.random()-0.5)*0.18,
+  r: Math.random()*1.3+0.6
+}));
+function drawBg() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  for (const n of nodes) {
+    n.x += n.vx; n.y += n.vy;
+    if (n.x<0||n.x>canvas.width) n.vx*=-1;
+    if (n.y<0||n.y>canvas.height) n.vy*=-1;
+  }
+  for (let i=0;i<nodes.length;i++) for (let j=i+1;j<nodes.length;j++) {
+    const dx=nodes[i].x-nodes[j].x, dy=nodes[i].y-nodes[j].y;
+    const d=Math.sqrt(dx*dx+dy*dy);
+    if (d<150) { ctx.beginPath(); ctx.strokeStyle=`rgba(0,212,255,${(1-d/150)*0.12})`; ctx.lineWidth=0.5; ctx.moveTo(nodes[i].x,nodes[i].y); ctx.lineTo(nodes[j].x,nodes[j].y); ctx.stroke(); }
+  }
+  for (const n of nodes) { ctx.beginPath(); ctx.arc(n.x,n.y,n.r,0,Math.PI*2); ctx.fillStyle='rgba(0,212,255,0.25)'; ctx.fill(); }
+  requestAnimationFrame(drawBg);
+}
+drawBg();
+
+/* Reveal on scroll */
+const revealEls = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+}, { threshold: 0.12 });
+revealEls.forEach(el => obs.observe(el));
+
+/* Smooth nav highlight (optional minimal touch) */
+</script>
+</body>
+</html>
